@@ -13,7 +13,7 @@ import threading
 from dataclasses import dataclass, field
 
 APP_ID = "io.github.cyb3rl00m.Uninstaller"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 REPO = "https://github.com/cyb3rl00m/uninstaller"
 
 if "--version" in sys.argv:
@@ -240,10 +240,14 @@ def _dnf_protected():
 
 def _dnf_userinstalled():
     """Names of packages you installed yourself, or None if dnf can't tell us."""
-    rc, out, _ = _run(["dnf", "-q", "repoquery", "--userinstalled", "--disablerepo=*",
-                       "--queryformat", "%{name}\n"])
-    names = set(out.split()) if rc == 0 else set()
-    return names or None
+    # dnf5 calls it --disable-repo, dnf4 --disablerepo: try both (installed packages only, no network)
+    for disable in ("--disable-repo=*", "--disablerepo=*"):
+        rc, out, _ = _run(["dnf", "repoquery", "-q", "--userinstalled", disable,
+                           "--queryformat", "%{name}\n"])
+        names = set(out.split()) if rc == 0 else set()
+        if names:
+            return names
+    return None
 
 
 def _rpm_desktop_map():
@@ -494,7 +498,9 @@ def uninstall_commands(pkg, config_files=()):
     if pkg.source == "dnf":
         # dnf removes unused dependencies by default (clean_requirements_on_remove).
         # RPM keeps edited config files as *.rpmsave; delete those too, like apt's purge.
-        script = "dnf remove -y -- " + shlex.quote(pkg.name)
+        # no "--" separator: dnf5 rejects it ("Unknown argument"). Names come from the rpm
+        # database and never start with "-", and shlex.quote keeps the shell safe.
+        script = "dnf remove -y " + shlex.quote(pkg.name)
         if config_files:
             script += ('\nfor f in "$@"; do if [ -e "$f.rpmsave" ]; then '
                        'rm -f -- "$f.rpmsave" && echo "Deleted leftover config: $f.rpmsave"; fi; done')

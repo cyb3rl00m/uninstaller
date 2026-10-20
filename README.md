@@ -12,7 +12,7 @@
 ![Fedora](https://img.shields.io/badge/Fedora-supported-51A2DA?logo=fedora&logoColor=white)
 ![GTK 4 + libadwaita](https://img.shields.io/badge/GTK_4-libadwaita-4A86CF?logo=gtk&logoColor=white)
 ![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
-[![Made with Claude](https://img.shields.io/badge/made%20with-Claude-d97757)](#credits)
+[![Made with Claude](https://img.shields.io/badge/made%20with-Claude-d97757)](#about-this-project)
 
 
 [**Download**](https://github.com/cyb3rl00m/uninstaller/releases/latest) ·

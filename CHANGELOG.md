@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 - 2026-10-20
+- Fedora: uninstalling failed with `Unknown argument "--" for command "remove"` on dnf5 (#2).
+- Fedora: "Dependency" labels and "Hide dependencies" now work with dnf5 (it renamed `--disablerepo`).
+
 ## 1.1.0 - 2026-10-15
 - **Fedora support.** RPM packages are listed next to Snaps and Flatpaks and removed with `dnf remove`,
   including unused dependencies and leftover `.rpmsave` config files.
