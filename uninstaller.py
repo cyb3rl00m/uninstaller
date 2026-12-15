@@ -13,7 +13,7 @@ import threading
 from dataclasses import dataclass, field
 
 APP_ID = "io.github.cyb3rl00m.Uninstaller"
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 REPO = "https://github.com/cyb3rl00m/uninstaller"
 
 if "--version" in sys.argv:
@@ -75,10 +75,10 @@ class Package:
 
 # --------------------------------------------------------------------------- helpers
 
-def _run(cmd):
+def _run(cmd, timeout=120):
     env = dict(os.environ, LC_ALL="C", LANG="C")
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=120)
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=timeout)
         return r.returncode, r.stdout, r.stderr
     except (FileNotFoundError, subprocess.TimeoutExpired) as e:
         return 127, "", str(e)
@@ -96,7 +96,8 @@ def human_size(n):
 
 def parse_size(text):
     """'1.2 GB' / '512.0 kB' (flatpak, 1000-based) -> bytes."""
-    m = re.search(r"([\d.,]+)\s*([kKMGT]?B|bytes)", text.replace("\xa0", " "))
+    # GLib puts a no-break space before the unit; under LC_ALL=C g_print turns it into "?" (#3)
+    m = re.search(r"([\d.,]+)[^\w]*([kKMGT]?B|bytes)", text)
     if not m:
         return 0
     num = float(m.group(1).replace(",", "."))
@@ -384,7 +385,7 @@ SNAP_SYSTEM_NOTES = ("base", "core", "snapd", "gadget", "kernel")
 
 
 def list_snap():
-    rc, out, _ = _run(["snap", "list"])
+    rc, out, _ = _run(["snap", "list"], timeout=15)   # a hung snapd must not stall the whole list (#3)
     if rc != 0:
         return []
     pkgs = []

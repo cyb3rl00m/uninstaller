@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 - 2026-12-14
+- Flatpak sizes were blank: flatpak prints the size with a no-break space, which turns into "?"
+  in the plain C locale the app reads output in, so the size wasn't recognised (#3).
+- A snapd service that doesn't respond no longer makes the list take up to 2 minutes to load:
+  Snaps are skipped after 15 seconds instead (#3).
+
 ## 1.1.1 - 2026-10-20
 - Fedora: uninstalling failed with `Unknown argument "--" for command "remove"` on dnf5 (#2).
 - Fedora: "Dependency" labels and "Hide dependencies" now work with dnf5 (it renamed `--disablerepo`).
